@@ -2,9 +2,17 @@
 build/
 cmake-build-*/
 *.o
+*.obj
 *.a
+*.lib
+*.so
+*.dll
+*.exe
+*.pdb
+*.ilk
 *.gcda
 *.gcno
+*.gcov
 
 # Сгенерированная документация и отчёты о покрытии
 docs/
@@ -13,7 +21,10 @@ coverage/
 # Файлы IDE и редакторов
 .idea/
 .vscode/
+.vs/
 *.swp
+*.suo
+*.user
 
 # Исполняемые файлы лабораторной работы №2
 lab2/audio_collection_cli
@@ -26,3 +37,9 @@ lab3/restaurant_cli
 lab3/restaurant_tests
 lab3/restaurant_tests_coverage
 lab3/restaurant_cli_release
+
+# Исполняемые файлы лабораторной работы №4
+lab4/lab4_cli
+lab4/lab4_tests
+lab4/lab4_tests_coverage
+lab4/lab4_cli_release
