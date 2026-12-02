@@ -1,0 +1,80 @@
+name: Lab4 C++ CI
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["lab4-v*.*.*"]
+    paths:
+      - 'lab4/**'
+      - '.github/workflows/lab4-ci.yml'
+      - '.gitignore'
+
+  pull_request:
+    paths:
+      - 'lab4/**'
+      - '.github/workflows/lab4-ci.yml'
+      - '.gitignore'
+
+permissions:
+  contents: write
+
+jobs:
+  build-test:
+    name: Build, unit tests and coverage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install coverage tool
+        run: sudo apt-get update && sudo apt-get install -y gcovr
+
+      - name: Build program and run tests
+        run: make -C lab4 clean all test coverage
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab4-orthogonal-digraph-linux
+          path: lab4/lab4_cli
+
+  static-analysis:
+    name: Static analysis
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install cppcheck
+        run: sudo apt-get update && sudo apt-get install -y cppcheck
+
+      - name: Run cppcheck
+        run: make -C lab4 lint
+
+  release:
+    name: Publish release artifact
+    if: startsWith(github.ref, 'refs/tags/lab4-v')
+    needs: [build-test, static-analysis]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build release executable
+        run: make -C lab4 release
+
+      - name: Package executable and sources
+        run: |
+          mkdir -p release-package
+          cp lab4/lab4_cli_release release-package/lab4_cli
+          cp lab4/Makefile release-package/
+          cp lab4/*.hpp release-package/
+          cp lab4/main.cpp release-package/
+          cp lab4/tests.cpp release-package/
+          tar -czf lab4-${GITHUB_REF_NAME}-linux.tar.gz -C release-package .
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: lab4-${{ github.ref_name }}-linux.tar.gz
+          generate_release_notes: true
